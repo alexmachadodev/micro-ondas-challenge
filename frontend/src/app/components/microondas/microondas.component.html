@@ -1,0 +1,124 @@
+<div class="appliance-chassis">
+
+  <aside class="side-panel">
+    <div class="brand-logo">MicroWave <span>Pro</span></div>
+
+    <div class="programs-list">
+      <div class="list-header">
+        <label>Programas</label>
+        <button class="btn-add" (click)="abrirModal()" [disabled]="emFuncionamento()" title="Novo Programa">+</button>
+      </div>
+
+      <div class="scroll-area">
+        <button *ngFor="let prog of programas()" (click)="selecionarPrograma(prog.id)"
+          [class.active]="programaAtivo()?.id === prog.id" [class.custom-program]="prog.customizado"
+          [disabled]="emFuncionamento() || emPausa()">
+          <span class="led-indicator"></span>
+          {{ prog.nome }}
+        </button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="main-interface">
+
+    <div class="display-container">
+      <div class="glass-screen">
+        <div class="top-info">
+          <span *ngIf="programaAtivo()" class="prog-name" [class.custom-text]="programaAtivo()?.customizado">
+            {{ programaAtivo()?.nome }}
+          </span>
+          <span *ngIf="!programaAtivo()" class="prog-name">Manual</span>
+          <span class="status">{{ mensagem() }}</span>
+        </div>
+
+        <div class="timer-large">{{ tempoExibicao() || '00:00' }}</div>
+
+        <div class="processing-string">
+          {{ stringExibicao() }}
+        </div>
+      </div>
+    </div>
+
+    <div class="info-drawer" [class.open]="programaAtivo()">
+      <div class="info-content">
+        <p><strong>i</strong> {{ programaAtivo()?.instrucoes || 'Sem instruções adicionais.' }}</p>
+      </div>
+    </div>
+
+    <div class="controls-deck">
+      <div class="input-section">
+        <div class="digital-inputs">
+          <div class="input-wrapper">
+            <label>Tempo (s)</label>
+            <input type="number" [(ngModel)]="modeloTempoEntrada" (ngModelChange)="aoAlterarEntrada()"
+              [disabled]="(emFuncionamento() && !emPausa()) || programaAtivo() !== null" placeholder="0">
+          </div>
+          <div class="input-wrapper">
+            <label>Potência</label>
+            <input type="number" [(ngModel)]="modeloPotenciaEntrada" (ngModelChange)="aoAlterarEntrada()"
+              [disabled]="(emFuncionamento() && !emPausa()) || programaAtivo() !== null" placeholder="10">
+          </div>
+        </div>
+
+        <div class="numpad">
+          <button *ngFor="let num of [1,2,3,4,5,6,7,8,9,0]" (click)="adicionarNumero(num)"
+            [disabled]="(emFuncionamento() && !emPausa()) || programaAtivo() !== null">
+            {{ num }}
+          </button>
+        </div>
+      </div>
+
+      <div class="action-section">
+        <button class="btn-primary" (click)="iniciar()">
+          {{ emFuncionamento() || emPausa() ? 'Início Rápido / +30s' : 'INICIAR' }}
+        </button>
+        <button class="btn-danger" (click)="pausarCancelar()">
+          {{ emFuncionamento() && !emPausa() ? 'PAUSAR' : 'CANCELAR' }}
+        </button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-backdrop" *ngIf="mostrarModal()">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h3>Novo Programa</h3>
+      <button class="close-btn" (click)="fecharModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Nome *</label>
+        <input type="text" [(ngModel)]="novoPrograma.nome" placeholder="Ex: Lasanha">
+      </div>
+      <div class="form-group">
+        <label>Alimento *</label>
+        <input type="text" [(ngModel)]="novoPrograma.alimento" placeholder="Ex: Massa congelada">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tempo (s) *</label>
+          <input type="number" [(ngModel)]="novoPrograma.tempo">
+        </div>
+        <div class="form-group">
+          <label>Potência (1-10) *</label>
+          <input type="number" [(ngModel)]="novoPrograma.potencia" min="1" max="10">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Caractere de Aquecimento *</label>
+        <input type="text" [(ngModel)]="novoPrograma.stringAquecimento" maxlength="1" placeholder="Ex: $">
+        <small>Deve ser único e não pode ser '.'</small>
+      </div>
+      <div class="form-group">
+        <label>Instruções (Opcional)</label>
+        <textarea [(ngModel)]="novoPrograma.instrucoes" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" (click)="fecharModal()">Cancelar</button>
+      <button class="btn-save" (click)="salvarPrograma()">Salvar</button>
+    </div>
+  </div>
+</div>

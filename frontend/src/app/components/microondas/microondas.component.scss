@@ -1,0 +1,450 @@
+@use 'sass:color';
+
+$chassis-color: #2c3e50; 
+$panel-bg: #34495e;      
+$screen-bg: #000;        
+$screen-text: #00ff00;   
+$screen-text-custom: #f1c40f; 
+$btn-action: #27ae60;   
+$btn-cancel: #c0392b;  
+$info-bg: #f1c40f; 
+
+.appliance-chassis {
+  display: flex;
+  align-items: stretch;
+  
+  width: 900px;
+  min-height: 480px;
+  
+  background-color: $chassis-color;
+  margin: 40px auto;
+  border-radius: 20px;
+  box-shadow: 
+    inset 0 0 20px rgba(0,0,0,0.5),
+    0 20px 50px rgba(0,0,0,0.5);
+  padding: 15px;
+  gap: 15px;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  
+  border: 4px solid color.adjust($chassis-color, $lightness: -10%);
+  
+  overflow: hidden;
+
+  .side-panel {
+    flex: 0 0 220px;
+    background-color: color.adjust($chassis-color, $lightness: -5%);
+    
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    border-right: 2px solid rgba(0,0,0,0.2);
+
+    .brand-logo {
+      color: #ecf0f1;
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+      span { color: $btn-action; }
+    }
+
+    .programs-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1; 
+      overflow: hidden;
+
+      .list-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        
+        label { 
+          color: #95a5a6; 
+          font-size: 0.75rem; 
+          text-transform: uppercase; 
+          letter-spacing: 1px;
+        }
+
+        .btn-add {
+          background: transparent;
+          border: 1px solid #7f8c8d;
+          color: #ecf0f1;
+          width: 24px;
+          height: 24px;
+          border-radius: 4px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: bold;
+          transition: all 0.2s;
+
+          &:hover { background: $btn-action; border-color: $btn-action; }
+          &:disabled { opacity: 0.3; cursor: not-allowed; }
+        }
+      }
+
+      .scroll-area {
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        padding-right: 5px;
+        height: 100%;
+
+        &::-webkit-scrollbar { width: 4px; }
+        &::-webkit-scrollbar-track { background: transparent; }
+        &::-webkit-scrollbar-thumb { background: #555; border-radius: 2px; }
+
+        button {
+          background: $panel-bg;
+          border: none;
+          color: #ecf0f1;
+          padding: 12px;
+          text-align: left;
+          border-radius: 6px;
+          cursor: pointer;
+          display: flex;
+          align-items: center;
+          gap: 10px;
+          transition: all 0.2s;
+          flex-shrink: 0;
+
+          .led-indicator {
+            width: 8px;
+            height: 8px;
+            background-color: #555;
+            border-radius: 50%;
+            flex-shrink: 0;
+            transition: background-color 0.3s, box-shadow 0.3s;
+          }
+
+          &:hover:not(:disabled) {
+            background: color.adjust($panel-bg, $lightness: 5%);
+            transform: translateY(-1px);
+          }
+
+          &.active {
+            background: color.adjust($panel-bg, $lightness: -5%);
+            
+            border: 1px solid $btn-action;
+            color: $btn-action;
+            
+            .led-indicator {
+              background-color: $btn-action;
+              box-shadow: 0 0 5px $btn-action;
+            }
+          }
+
+          &.custom-program {
+            font-style: italic;
+            border-left: 3px solid #f39c12; 
+          }
+
+          &:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+          }
+        }
+      }
+    }
+  }
+
+  .main-interface {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    min-width: 0;
+  }
+
+  .display-container {
+    background: #111;
+    border-radius: 10px;
+    padding: 5px;
+    box-shadow: inset 0 0 10px #000;
+    border-bottom: 2px solid #555;
+
+    .glass-screen {
+      background-color: $screen-bg;
+      height: 130px;
+      border-radius: 6px;
+      padding: 15px;
+      color: $screen-text;
+      font-family: 'Courier New', monospace;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+
+      &::before {
+        content: "";
+        position: absolute;
+        top: 0; left: 0; width: 100%; height: 100%;
+        background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.1) 50%);
+        background-size: 100% 4px;
+        pointer-events: none;
+      }
+      
+      .top-info {
+        display: flex;
+        justify-content: space-between;
+        font-size: 0.8rem;
+        opacity: 0.8;
+        z-index: 1;
+
+        .prog-name.custom-text {
+            font-style: italic;
+            color: $screen-text-custom;
+        }
+      }
+
+      .timer-large {
+        font-size: 3.5rem;
+        font-weight: bold;
+        text-align: center;
+        margin: auto 0;
+        text-shadow: 0 0 8px rgba(0, 255, 0, 0.4);
+        z-index: 1;
+      }
+
+      .processing-string {
+        font-size: 0.9rem;
+        height: 20px;
+        overflow: hidden;
+        white-space: nowrap;
+        z-index: 1;
+      }
+    }
+  }
+
+  .info-drawer {
+    background-color: $info-bg;
+    border-radius: 4px;
+    overflow: hidden;
+    max-height: 0;
+    opacity: 0;
+    transition: max-height 0.4s ease-out, opacity 0.3s ease-in;
+    
+    &.open {
+      max-height: 100px;
+      opacity: 1;
+      margin-bottom: 5px;
+    }
+
+    .info-content {
+      padding: 10px 15px;
+      color: #000;
+      font-size: 0.9rem;
+      p { margin: 0; }
+    }
+  }
+
+  .controls-deck {
+    background-color: #ecf0f1;
+    border-radius: 10px;
+    padding: 15px;
+    display: flex;
+    gap: 15px;
+    flex: 1;
+
+    .input-section {
+      flex: 1.8;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+
+      .digital-inputs {
+        display: flex;
+        gap: 10px;
+        
+        .input-wrapper {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          font-size: 0.7rem;
+          font-weight: bold;
+          color: #7f8c8d;
+          text-transform: uppercase;
+          
+          input {
+            margin-top: 4px;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 4px;
+            font-size: 1.1rem;
+            width: 100%;
+            box-sizing: border-box; 
+            &:disabled { background: #e0e0e0; color: #aaa; }
+          }
+        }
+      }
+
+      .numpad {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 6px;
+        
+        button {
+          padding: 10px;
+          background: #bdc3c7;
+          border: none;
+          border-radius: 4px;
+          font-weight: bold;
+          font-size: 1.1rem;
+          color: #2c3e50;
+          cursor: pointer;
+          &:active { background: #95a5a6; }
+          &:disabled { opacity: 0.4; cursor: default; }
+        }
+      }
+    }
+
+    .action-section {
+      flex: 1;
+      min-width: 180px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+
+      button {
+        flex: 1;
+        border: none;
+        border-radius: 6px;
+        color: white;
+        font-weight: bold;
+        font-size: 0.95rem;
+        cursor: pointer;
+        text-transform: uppercase;
+        box-shadow: 0 4px 0 rgba(0,0,0,0.2);
+        white-space: normal;
+        line-height: 1.2;
+        transition: transform 0.1s;
+
+        &:active {
+          transform: translateY(3px);
+          box-shadow: none;
+        }
+        
+        &:disabled {
+          background: #95a5a6;
+          cursor: not-allowed;
+          box-shadow: none;
+        }
+      }
+
+      .btn-primary { background-color: $btn-action; }
+      .btn-danger { background-color: $btn-cancel; }
+    }
+  }
+}
+
+.modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background: rgba(0,0,0,0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 1000;
+  backdrop-filter: blur(3px);
+}
+
+.modal-content {
+  background: #ecf0f1;
+  width: 450px;
+  max-width: 90%;
+  border-radius: 10px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+  font-family: 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden;
+  animation: slideDown 0.3s ease-out;
+
+  .modal-header {
+    background: color.adjust($chassis-color, $lightness: -5%);
+
+    color: white;
+    padding: 15px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    
+    h3 { margin: 0; font-size: 1.2rem; }
+    .close-btn { 
+      background: none; border: none; color: white; 
+      font-size: 1.8rem; cursor: pointer; line-height: 1;
+      &:hover { color: $btn-cancel; }
+    }
+  }
+
+  .modal-body {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      
+      label { font-size: 0.85rem; font-weight: bold; color: #34495e; }
+      
+      input, textarea {
+        padding: 10px;
+        border: 1px solid #bdc3c7;
+        border-radius: 4px;
+        font-family: inherit;
+        font-size: 1rem;
+        
+        &:focus {
+          outline: none;
+          border-color: $btn-action;
+        }
+      }
+      
+      small { color: #e74c3c; font-size: 0.75rem; }
+    }
+
+    .form-row {
+      display: flex;
+      gap: 15px;
+      .form-group { flex: 1; }
+    }
+  }
+
+  .modal-footer {
+    padding: 15px 20px;
+    background: #bdc3c7;
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+
+    button {
+      padding: 10px 25px;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: bold;
+      text-transform: uppercase;
+      font-size: 0.9rem;
+    }
+    .btn-cancel { background: #7f8c8d; color: white; &:hover { background: #95a5a6; } }
+    
+    .btn-save { 
+        background: $btn-action; 
+        color: white; 
+        &:hover { 
+            background: color.adjust($btn-action, $lightness: 5%); 
+        } 
+    }
+  }
+}
+
+@keyframes slideDown {
+  from { transform: translateY(-50px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
